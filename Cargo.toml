@@ -1,0 +1,99 @@
+[package]
+name = "seal-sdk"
+version = "0.1.0"
+edition = "2021"
+description = "Production-ready Rust SDK for Seal - Identity-Based Encryption with threshold cryptography"
+homepage = "https://github.com/your-org/seal-sdk-rust"
+repository = "https://github.com/your-org/seal-sdk-rust"
+license = "Apache-2.0 OR MIT"
+authors = ["Seal SDK Contributors"]
+keywords = ["cryptography", "sui", "seal", "encryption", "threshold"]
+categories = ["cryptography", "api-bindings", "web-programming::http-client"]
+readme = "README.md"
+documentation = "https://docs.rs/seal-sdk"
+exclude = [".github/", "scripts/", "benches/"]
+
+[dependencies]
+# Core Seal cryptography - reuse existing battle-tested implementations
+crypto = { git = "https://github.com/MystenLabs/seal.git", package = "crypto" }
+fastcrypto = { git = "https://github.com/MystenLabs/fastcrypto", rev = "69d496c71fb37e3d22fe85e5bbfd4256d61422b9" }
+
+# Sui blockchain integration
+sui-types = { git = "https://github.com/mystenlabs/sui", rev = "42ba6c0", package = "sui-types" }
+sui-keys = { git = "https://github.com/mystenlabs/sui", rev = "42ba6c0", package = "sui-keys" }
+move_core_types = { git = "https://github.com/mystenlabs/sui", rev = "42ba6c0", package = "move-core-types" }
+
+# Network and HTTP client with production features
+reqwest = { version = "0.12", features = ["json", "rustls-tls", "stream", "multipart"] }
+tokio = { version = "1.0", features = ["full"] }
+
+# Serialization and encoding
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+bcs = "0.1.6"
+base64 = "0.22"
+hex = "0.4"
+
+# Error handling and utilities
+anyhow = "1.0"
+thiserror = "1.0"
+uuid = { version = "1.0", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+url = "2.4"
+
+# Logging and tracing
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", optional = true }
+
+# Cryptographic utilities
+rand = "0.8"
+zeroize = { version = "1.7", features = ["serde"] }
+
+# Configuration and validation
+validator = { version = "0.18", features = ["derive"] }
+
+[dev-dependencies]
+tokio-test = "0.4"
+wiremock = "0.6"
+criterion = "0.5"
+tempfile = "3.8"
+pretty_assertions = "1.4"
+tracing-test = "0.2"
+futures = "0.3"
+
+[features]
+default = ["sui-integration", "logging"]
+sui-integration = []
+logging = ["dep:tracing-subscriber"]
+test-utils = []
+
+[[example]]
+name = "basic_encryption"
+path = "examples/basic_encryption.rs"
+required-features = ["sui-integration"]
+
+[[example]]
+name = "server_integration"
+path = "examples/server_integration.rs"
+required-features = ["sui-integration", "logging"]
+
+[[example]]
+name = "walrus_integration"
+path = "examples/walrus_integration.rs"
+required-features = ["sui-integration"]
+
+[[bench]]
+name = "crypto_benchmarks"
+harness = false
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[profile.dev]
+opt-level = 0
+debug = true
+
+[profile.test]
+opt-level = 1
